@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- ۴ کارت آماری بالای صفحه -->
+<div class="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div><h3>{{ total_students }}</h3><p>{{ t.total_students }}</p></div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+        <div><h3>{{ total_teachers }}</h3><p>{{ t.total_teachers }}</p></div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+        <div><h3>{{ total_classes }}</h3><p>{{ t.total_classes }}</p></div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+        <div><h3>{{ attendance_rate }}%</h3><p>{{ t.attendance_rate }}</p></div>
+    </div>
+</div>
+
+<!-- ۱. بخش اول: لیست شاگردان ثبت‌شده -->
+<div class="card" style="margin-bottom: 20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div class="card-title" style="margin:0;"><i class="fas fa-user-graduate" style="color:#2563eb;"></i> {{ t.recent_students }}</div>
+        <a href="{% url 'students' %}" class="btn-primary" style="padding:6px 12px; font-size:12px;">+ {{ t.add_student }}</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ t.photo }}</th>
+                    <th>{{ t.id }}</th>
+                    <th>{{ t.full_name }}</th>
+                    <th>{{ t.class_name }}</th>
+                    <th>{{ t.gender }}</th>
+                    <th>{{ t.phone }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in recent_students %}
+                <tr>
+                    <td>{% if s.photo %}<img src="{{ s.photo.url }}" class="avatar">{% else %}<div class="avatar">{{ s.full_name|first|upper }}</div>{% endif %}</td>
+                    <td><strong>{{ s.student_id }}</strong></td>
+                    <td>{{ s.full_name }}</td>
+                    <td>{{ s.school_class|default:"-" }}</td>
+                    <td>{{ s.gender }}</td>
+                    <td>{{ s.parent_phone|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center; color:var(--sub);">No students yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ۲. بخش دوم: لیست اساتید -->
+<div class="card" style="margin-bottom: 20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div class="card-title" style="margin:0;"><i class="fas fa-chalkboard-teacher" style="color:#059669;"></i> {{ t.teachers_list }}</div>
+        <a href="{% url 'teachers' %}" class="btn-primary" style="background:#059669; padding:6px 12px; font-size:12px;">+ {{ t.add_teacher }}</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ t.photo }}</th>
+                    <th>{{ t.id }}</th>
+                    <th>{{ t.full_name }}</th>
+                    <th>{{ t.subject }}</th>
+                    <th>{{ t.phone }}</th>
+                    <th>{{ t.status }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tch in teachers_list %}
+                <tr>
+                    <td>{% if tch.photo %}<img src="{{ tch.photo.url }}" class="avatar">{% else %}<div class="avatar">{{ tch.full_name|first|upper }}</div>{% endif %}</td>
+                    <td><strong>{{ tch.teacher_id }}</strong></td>
+                    <td>{{ tch.full_name }}</td>
+                    <td>{{ tch.subject }}</td>
+                    <td>{{ tch.phone }}</td>
+                    <td><span class="badge badge-green">{{ t.active }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center; color:var(--sub);">No teachers registered yet. / هنوز استادی ثبت نشده است.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ۳. بخش سوم: شاگردانی که فیس تحویل نکرده‌اند یا باقی‌داری دارند -->
+<div class="card" style="margin-bottom: 20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div class="card-title" style="margin:0;"><i class="fas fa-exclamation-triangle" style="color:#dc2626;"></i> {{ t.unpaid_fees_list }}</div>
+        <a href="{% url 'fees' %}" class="btn-primary" style="background:#d97706; padding:6px 12px; font-size:12px;">{{ t.record_fees }}</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ t.id }}</th>
+                    <th>{{ t.full_name }}</th>
+                    <th>{{ t.class_name }}</th>
+                    <th>{{ t.month }}</th>
+                    <th>{{ t.balance }}</th>
+                    <th>{{ t.status }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in unpaid_records %}
+                <tr>
+                    <td><strong>{{ p.student.student_id }}</strong></td>
+                    <td>{{ p.student.full_name }}</td>
+                    <td>{{ p.student.school_class|default:"-" }}</td>
+                    <td>{{ p.month }}</td>
+                    <td style="color:#dc2626; font-weight:bold;">{{ p.balance }} AFN</td>
+                    <td><span class="badge badge-amber">{{ t.partial }}</span></td>
+                </tr>
+                {% endfor %}
+                {% for st in never_paid_students %}
+                <tr>
+                    <td><strong>{{ st.student_id }}</strong></td>
+                    <td>{{ st.full_name }}</td>
+                    <td>{{ st.school_class|default:"-" }}</td>
+                    <td>-</td>
+                    <td style="color:#dc2626; font-weight:bold;">{{ st.school_class.monthly_fee|default:"1000" }} AFN</td>
+                    <td><span class="badge badge-red">{{ t.unpaid }}</span></td>
+                </tr>
+                {% endfor %}
+                {% if not unpaid_records and not never_paid_students %}
+                <tr><td colspan="6" style="text-align:center; color:#059669;">All students have paid their fees! / تمام شاگردان فیس خود را تحویل داده‌اند.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ۴. دسترسی سریع و فعالیت‌های اخیر -->
+<div class="dash-grid">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-bell" style="color:#2563eb;"></i> {{ t.recent_activities }}</div>
+        {% for act in recent_activities %}
+            <div class="activity-item"><span>{{ act.message }}</span><span style="color:var(--sub); font-size:12px;">{{ act.created_at|timesince }} ago</span></div>
+        {% empty %}
+            <div class="activity-item" style="color:var(--sub);">System ready.</div>
+        {% endfor %}
+    </div>
+    <div class="card">
+        <div class="card-title"><i class="fas fa-bolt" style="color:#f59e0b;"></i> {{ t.quick_actions }}</div>
+        <div class="quick-grid">
+            <a href="{% url 'students' %}" class="quick-btn"><i class="fas fa-user-plus"></i>{{ t.add_student }}</a>
+            <a href="{% url 'teachers' %}" class="quick-btn"><i class="fas fa-chalkboard-teacher"></i>{{ t.add_teacher }}</a>
+            <a href="{% url 'attendance' %}" class="quick-btn"><i class="fas fa-check-square"></i>{{ t.mark_attendance }}</a>
+            <a href="{% url 'fees' %}" class="quick-btn"><i class="fas fa-dollar-sign"></i>{{ t.record_fees }}</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

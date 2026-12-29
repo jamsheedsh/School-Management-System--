@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="margin-bottom: 20px;">
+    <div class="card-title"><i class="fas fa-calendar-check" style="color:#7c3aed;"></i> {{ t.track_attendance }}</div>
+    
+    <!-- فرم انتخاب صنف و تاریخ -->
+    <form method="GET" class="search-bar" style="align-items: end;">
+        <div style="flex:1; min-width:200px;">
+            <label class="form-label">{{ t.select_class }}</label>
+            <select name="class_id" required class="form-input">
+                <option value="">-- {{ t.select_class }} --</option>
+                {% for c in classes %}
+                    <option value="{{ c.id }}" {% if selected_class_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }} ({{ c.section }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="flex:1; min-width:180px;">
+            <label class="form-label">{{ t.date }}</label>
+            <input type="date" name="date" value="{{ selected_date }}" required class="form-input">
+        </div>
+        <button type="submit" class="btn-primary" style="height:40px;"><i class="fas fa-filter"></i> {{ t.filter_btn }}</button>
+    </form>
+</div>
+
+{% if selected_class_id %}
+<div class="card">
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+        <input type="hidden" name="date" value="{{ selected_date }}">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t.id }}</th>
+                        <th>{{ t.full_name }}</th>
+                        <th>{{ t.status }} ({{ selected_date }})</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in student_rows %}
+                    <tr>
+                        <td><strong>{{ row.student.student_id }}</strong></td>
+                        <td>{{ row.student.full_name }}</td>
+                        <td>
+                            <div style="display:flex; gap:16px; flex-wrap:wrap;">
+                                <label style="cursor:pointer; color:#059669; font-weight:600;">
+                                    <input type="radio" name="status_{{ row.student.id }}" value="Present" {% if row.status == 'Present' %}checked{% endif %}> {{ t.present }}
+                                </label>
+                                <label style="cursor:pointer; color:#dc2626; font-weight:600;">
+                                    <input type="radio" name="status_{{ row.student.id }}" value="Absent" {% if row.status == 'Absent' %}checked{% endif %}> {{ t.absent }}
+                                </label>
+                                <label style="cursor:pointer; color:#d97706; font-weight:600;">
+                                    <input type="radio" name="status_{{ row.student.id }}" value="Late" {% if row.status == 'Late' %}checked{% endif %}> {{ t.late }}
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align:center; color:var(--sub);">No students in this class. / شاگردی در این صنف ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if student_rows %}
+        <div style="margin-top: 18px; text-align: end;">
+            <button type="submit" class="btn-primary" style="background:#059669;"><i class="fas fa-check-circle"></i> {{ t.save_attendance }}</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endif %}
+{% endblock %}

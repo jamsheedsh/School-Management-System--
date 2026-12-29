@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="module-grid">
+    <!-- جدول اساتید -->
+    <div class="card">
+        <div class="card-title"><i class="fas fa-chalkboard-teacher" style="color:#10b981;"></i> {{ t.manage_teachers }} ({{ teachers|length }})</div>
+        
+        <form method="GET" class="search-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}" class="form-input" style="flex:1;">
+            <button type="submit" class="btn-primary"><i class="fas fa-search"></i> {{ t.filter_btn }}</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t.photo }}</th>
+                        <th>{{ t.id }}</th>
+                        <th>{{ t.full_name }}</th>
+                        <th>{{ t.subject }}</th>
+                        <th>{{ t.phone }}</th>
+                        <th>{{ t.status }}</th>
+                        <th>{{ t.actions }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tch in teachers %}
+                    <tr>
+                        <td>
+                            {% if tch.photo %}
+                                <img src="{{ tch.photo.url }}" class="avatar">
+                            {% else %}
+                                <div class="avatar">{{ tch.full_name|first|upper }}</div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ tch.teacher_id }}</strong></td>
+                        <td>{{ tch.full_name }}</td>
+                        <td>{{ tch.subject }}</td>
+                        <td>{{ tch.phone }}</td>
+                        <td><span class="badge badge-green">{{ t.active }}</span></td>
+                        <td>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <a href="?edit={{ tch.id }}" class="btn-edit" title="Edit">✏️</a>
+                                <a href="{% url 'delete_teacher' tch.id %}" class="btn-danger" title="Delete" onclick="return confirm('Delete teacher?')">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align:center; color:var(--sub);">No teachers found. / هنوز استادی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- فرم افزودن یا ویرایش استاد -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div class="card-title" style="margin:0;">
+                <i class="fas fa-user-plus" style="color:#10b981;"></i>
+                {% if edit_teacher %}✏️ {{ edit_teacher.teacher_id }}{% else %}{{ t.add_teacher }}{% endif %}
+            </div>
+            {% if edit_teacher %}
+                <a href="{% url 'teachers' %}" style="font-size:12px; color:#dc2626;">✖ Cancel</a>
+            {% endif %}
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if edit_teacher %}<input type="hidden" name="teacher_pk" value="{{ edit_teacher.id }}">{% endif %}
+            <div class="form-group">
+                <label class="form-label">{{ t.full_name }} *</label>
+                <input type="text" name="full_name" value="{{ edit_teacher.full_name|default:'' }}" required class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.subject }} *</label>
+                <input type="text" name="subject" value="{{ edit_teacher.subject|default:'' }}" required placeholder="e.g. Mathematics / ریاضی" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.phone }} *</label>
+                <input type="text" name="phone" value="{{ edit_teacher.phone|default:'' }}" required placeholder="0700000000" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.gender }}</label>
+                <select name="gender" class="form-input">
+                    <option value="Male" {% if edit_teacher.gender == 'Male' %}selected{% endif %}>{{ t.male }}</option>
+                    <option value="Female" {% if edit_teacher.gender == 'Female' %}selected{% endif %}>{{ t.female }}</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.photo }}</label>
+                <input type="file" name="photo" accept="image/*" class="form-input">
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;"><i class="fas fa-save"></i> {{ t.save_btn }}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

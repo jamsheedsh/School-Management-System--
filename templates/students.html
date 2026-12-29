@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="module-grid">
+    <!-- بخش لیست، جستجو و جدول شاگردان -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <div class="card-title" style="margin:0;"><i class="fas fa-user-graduate" style="color:#2563eb;"></i> {{ t.manage_students }} ({{ students|length }})</div>
+            <a href="{% url 'export_students' %}" class="btn-primary" style="background:#0f766e; font-size:12px;"><i class="fas fa-file-excel"></i> {{ t.export_excel }}</a>
+        </div>
+
+        <div class="card-title"><i class="fas fa-user-graduate" style="color:#2563eb;"></i> {{ t.manage_students }} ({{ students|length }})</div>
+        
+        <form method="GET" class="search-bar">
+            <input type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}" class="form-input" style="flex:2; min-width:180px;">
+            <select name="class_filter" class="form-input" style="flex:1; min-width:140px;">
+                <option value="">{{ t.classes }} (All)</option>
+                {% for c in classes %}
+                    <option value="{{ c.id }}" {% if c_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }} ({{ c.section }})</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-primary"><i class="fas fa-search"></i> {{ t.filter_btn }}</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t.photo }}</th>
+                        <th>{{ t.id }}</th>
+                        <th>{{ t.full_name }}</th>
+                        <th>{{ t.class_name }}</th>
+                        <th>{{ t.gender }}</th>
+                        <th>{{ t.status }}</th>
+                        <th>{{ t.actions }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>
+                            {% if s.photo %}
+                                <img src="{{ s.photo.url }}" class="avatar">
+                            {% else %}
+                                <div class="avatar">{{ s.full_name|first|upper }}</div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ s.student_id }}</strong></td>
+                        <td>{{ s.full_name }}</td>
+                        <td>{{ s.school_class|default:"-" }}</td>
+                        <td>{{ s.gender }}</td>
+                        <td><span class="badge badge-green">{{ t.active }}</span></td>
+                        <td>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <a href="?edit={{ s.id }}" class="btn-edit" title="Edit">✏️</a>
+                                <a href="{% url 'delete_student' s.id %}" class="btn-danger" title="Delete" onclick="return confirm('Delete student?')">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align:center; color:var(--sub);">No students registered yet. / هنوز شاگردی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- فرم ثبت یا ویرایش شاگرد -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div class="card-title" style="margin:0;">
+                <i class="fas fa-user-plus" style="color:#2563eb;"></i>
+                {% if edit_student %}✏️ {{ edit_student.student_id }}{% else %}{{ t.add_student }}{% endif %}
+            </div>
+            {% if edit_student %}
+                <a href="{% url 'students' %}" style="font-size:12px; color:#dc2626;">✖ Cancel</a>
+            {% endif %}
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if edit_student %}<input type="hidden" name="student_pk" value="{{ edit_student.id }}">{% endif %}
+            <div class="form-group">
+                <label class="form-label">{{ t.full_name }} *</label>
+                <input type="text" name="full_name" value="{{ edit_student.full_name|default:'' }}" required class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.class_name }}</label>
+                <select name="school_class" class="form-input">
+                    <option value="">-- {{ t.select_class }} --</option>
+                    {% for c in classes %}
+                        <option value="{{ c.id }}" {% if edit_student.school_class_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.section }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.gender }}</label>
+                <select name="gender" class="form-input">
+                    <option value="Male" {% if edit_student.gender == 'Male' %}selected{% endif %}>{{ t.male }}</option>
+                    <option value="Female" {% if edit_student.gender == 'Female' %}selected{% endif %}>{{ t.female }}</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.phone }}</label>
+                <input type="text" name="parent_phone" value="{{ edit_student.parent_phone|default:'' }}" placeholder="0700000000" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.photo }}</label>
+                <input type="file" name="photo" accept="image/*" class="form-input">
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;"><i class="fas fa-save"></i> {{ t.save_btn }}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

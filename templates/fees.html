@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="module-grid">
+    <!-- جدول تاریخچه پرداخت فیس‌ها -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <div class="card-title" style="margin:0;"><i class="fas fa-file-invoice-dollar" style="color:#059669;"></i> {{ t.manage_fees }}</div>
+            <a href="{% url 'export_fees' %}" class="btn-primary" style="background:#0f766e; font-size:12px;"><i class="fas fa-file-excel"></i> {{ t.export_excel }}</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ t.id }}</th>
+                        <th>{{ t.full_name }}</th>
+                        <th>{{ t.month }}</th>
+                        <th>{{ t.amount_due }}</th>
+                        <th>{{ t.amount_paid }}</th>
+                        <th>{{ t.balance }}</th>
+                        <th>{{ t.status }}</th>
+                        <th>{{ t.actions }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td><strong>{{ p.student.student_id }}</strong></td>
+                        <td>{{ p.student.full_name }}</td>
+                        <td>{{ p.month }}</td>
+                        <td>{{ p.amount_due }}</td>
+                        <td style="color:#059669; font-weight:bold;">{{ p.amount_paid }}</td>
+                        <td style="color:#dc2626;">{{ p.balance }}</td>
+                        <td>
+                            {% if p.status == 'Paid' %}
+                                <span class="badge badge-green">{{ t.paid }}</span>
+                            {% elif p.status == 'Partial' %}
+                                <span class="badge badge-amber">{{ t.partial }}</span>
+                            {% else %}
+                                <span class="badge badge-red">{{ t.unpaid }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <a href="?edit={{ p.id }}" class="btn-edit" title="Edit">✏️</a>
+                                <a href="{% url 'delete_fee' p.id %}" class="btn-danger" title="Delete" onclick="return confirm('Delete fee record?')">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align:center; color:var(--sub);">No fee records yet. / هنوز پرداختی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- فرم ثبت یا ویرایش پرداخت فیس -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div class="card-title" style="margin:0;">
+                <i class="fas fa-dollar-sign" style="color:#059669;"></i>
+                {% if edit_fee %}✏️ {{ edit_fee.student.student_id }}{% else %}{{ t.record_fees }}{% endif %}
+            </div>
+            {% if edit_fee %}
+                <a href="{% url 'fees' %}" style="font-size:12px; color:#dc2626;">✖ Cancel</a>
+            {% endif %}
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            {% if edit_fee %}<input type="hidden" name="fee_pk" value="{{ edit_fee.id }}">{% endif %}
+            <div class="form-group">
+                <label class="form-label">{{ t.students }} *</label>
+                <select name="student_id" required class="form-input">
+                    <option value="">-- {{ t.students }} --</option>
+                    {% for s in students %}
+                        <option value="{{ s.id }}" {% if edit_fee.student_id == s.id %}selected{% endif %}>{{ s.student_id }} - {{ s.full_name }} ({{ s.school_class.name|default:"No Class" }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.month }} *</label>
+                <input type="text" name="month" value="{{ edit_fee.month|default:'' }}" required placeholder="e.g. Jadi 1405 / جدی ۱۴۰۵" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.amount_due }} (AFN) *</label>
+                <input type="number" name="amount_due" value="{{ edit_fee.amount_due|default:'1000' }}" required class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">{{ t.amount_paid }} (AFN) *</label>
+                <input type="number" name="amount_paid" value="{{ edit_fee.amount_paid|default:'1000' }}" required class="form-input">
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%; background:#059669;"><i class="fas fa-save"></i> {{ t.save_btn }}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
