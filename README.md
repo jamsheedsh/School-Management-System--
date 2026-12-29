@@ -69,8 +69,7 @@ Follow these steps to run the project locally on your computer:
 
 ---
 
-## 📸 Screenshots | تصاویر محیط برنامه
-*(You can upload screenshots of your Login, Dashboard, and Fees pages here later)*
+
 
 ---
 
